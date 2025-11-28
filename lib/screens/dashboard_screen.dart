@@ -234,14 +234,35 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               children: [
                                 Text(state.currentTask?.description ?? 'No description', style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                                 SizedBox(height: 6),
-                                if (state.currentTask?.category != null)
-                                  Wrap(
-                                    spacing: 6,
-                                    children: [
-                                      Chip(label: Text(state.currentTask!.category), backgroundColor: Colors.purple[50]),
-                                      ...?state.currentTask!.tags.map((t) => Chip(label: Text('#$t'), backgroundColor: Colors.grey[100]))
-                                    ],
-                                  )
+                                // show category and tags safely
+if (state.currentTask?.category != null || (state.currentTask?.tags?.isNotEmpty ?? false))
+  Wrap(
+    spacing: 6,
+    children: [
+      // Category - guarded and non-null asserted only after the null check
+      if (state.currentTask?.category != null)
+        Chip(
+          label: Text(state.currentTask!.category!), // safe because of the if-check
+          backgroundColor: Colors.purple[50],
+        ),
+
+      // Tags - convert nullable list to an iterable safely and map to Chips
+      ...?(
+        state.currentTask?.tags
+            ?.map((t) => Chip(label: Text('#$t'), backgroundColor: Colors.grey[100]))
+            .toList()
+      ),
+    ],
+  )
+
+                                // if (state.currentTask?.category != null)
+                                //   Wrap(
+                                //     spacing: 6,
+                                //     children: [
+                                //       Chip(label: Text(state.currentTask!.category), backgroundColor: Colors.purple[50]),
+                                //       ...?state.currentTask!.tags.map((t) => Chip(label: Text('#$t'), backgroundColor: Colors.grey[100]))
+                                //     ],
+                                //   )
                               ],
                             ),
                           ),
